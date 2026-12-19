@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#eef1ec" />
+    <title>¿Salimos?</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='8' fill='%232f6f5e'/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <!-- Edit the invitation copy in this file. The choices live in script.js. -->
+    <main class="card">
+      <div id="ask">
+        <h1>¿Salimos?</h1>
+        <p class="line">Solo hay una respuesta correcta.</p>
+        <p class="aside" id="aside" aria-live="polite"></p>
+        <div class="actions">
+          <button type="button" class="yes" id="yes">Sí</button>
+          <div class="no-anchor" id="no-anchor">
+            <button type="button" class="no" id="no">No</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="step" id="choices" hidden>
+        <h1 tabindex="-1">¿Qué hacemos?</h1>
+        <p class="line">Comida, un panorama, o los dos.</p>
+
+        <p class="group-label">Comida</p>
+        <div class="options" id="food-options"></div>
+
+        <p class="group-label">Panorama</p>
+        <div class="options" id="plan-options"></div>
+
+        <div class="step-nav">
+          <button type="button" class="yes" id="to-when" disabled>Siguiente</button>
+        </div>
+      </div>
+
+      <div class="step" id="when" hidden>
+        <h1 tabindex="-1">¿Cuándo?</h1>
+        <p class="line">Elige un día y una hora.</p>
+
+        <div class="calendar">
+          <div class="cal-head">
+            <button type="button" class="cal-nav" id="cal-prev" aria-label="Mes anterior">‹</button>
+            <p class="cal-title" id="cal-title"></p>
+            <button type="button" class="cal-nav" id="cal-next" aria-label="Mes siguiente">›</button>
+          </div>
+          <div class="weekdays" aria-hidden="true">
+            <span>lu</span><span>ma</span><span>mi</span><span>ju</span><span>vi</span><span>sá</span><span>do</span>
+          </div>
+          <div class="cal-grid" id="cal-grid"></div>
+        </div>
+
+        <p class="group-label">Hora</p>
+        <div class="options" id="time-options"></div>
+        <p class="picked" id="picked-when" aria-live="polite"></p>
+
+        <div class="step-nav">
+          <button type="button" class="back" id="back-to-choices">Atrás</button>
+          <button type="button" class="yes" id="to-summary" disabled>Listo</button>
+        </div>
+      </div>
+
+      <div class="step" id="summary" hidden>
+        <h1 tabindex="-1">Así quedó</h1>
+        <p class="summary" id="summary-text"></p>
+        <div class="step-nav">
+          <button type="button" class="back" id="back-to-when">Atrás</button>
+          <button type="button" class="yes" id="copy-summary">Copiar resumen</button>
+        </div>
+        <p class="copied" id="copied" aria-live="polite"></p>
+      </div>
+    </main>
+    <script src="script.js"></script>
+  </body>
+</html>
