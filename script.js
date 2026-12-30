@@ -1,7 +1,14 @@
 const asides = [
   "Ni lo intentes",
+  "No puedes decir que no",
+  "Te lo dije",
+  "No se puede responder que no",
   "Ese botón no se queda quieto",
   "Ya está decidido",
+  "El no no está en el menú",
+  "Sigue, igual es que sí",
+  "Esa respuesta no existe",
+  "Ya casi lo aceptas",
 ];
 
 const foods = [
@@ -33,6 +40,7 @@ const plans = [
 const times = ["11:00", "13:00", "16:00", "18:30", "19:30", "21:00"];
 
 const ask = document.getElementById("ask");
+const celebrate = document.getElementById("celebrate");
 const choices = document.getElementById("choices");
 const when = document.getElementById("when");
 const summary = document.getElementById("summary");
@@ -40,6 +48,7 @@ const yesBtn = document.getElementById("yes");
 const noBtn = document.getElementById("no");
 const anchor = document.getElementById("no-anchor");
 const aside = document.getElementById("aside");
+const tries = document.getElementById("tries");
 const toWhen = document.getElementById("to-when");
 const toSummary = document.getElementById("to-summary");
 const calPrev = document.getElementById("cal-prev");
@@ -49,6 +58,7 @@ const calGrid = document.getElementById("cal-grid");
 const pickedWhen = document.getElementById("picked-when");
 const summaryText = document.getElementById("summary-text");
 const copyBtn = document.getElementById("copy-summary");
+const whatsappLink = document.getElementById("whatsapp-summary");
 const copied = document.getElementById("copied");
 
 const selectedFood = new Set();
@@ -61,6 +71,7 @@ let done = false;
 let asideIndex = 0;
 let lastAsideAt = 0;
 let lastFleeAt = 0;
+let attempts = 0;
 let view = new Date(today.getFullYear(), today.getMonth(), 1);
 let selectedDate = null;
 let selectedTime = "";
@@ -129,7 +140,57 @@ function flee(clientX, clientY, force) {
   noBtn.style.left = `${next.x}px`;
   noBtn.style.top = `${next.y}px`;
   noBtn.style.transform = `rotate(${next.rot}deg)`;
+  noBtn.classList.remove("is-hopping");
+  void noBtn.offsetWidth;
+  noBtn.classList.add("is-hopping");
+  attempts += 1;
+  tries.hidden = false;
+  tries.textContent =
+    attempts === 1
+      ? "Intento de decir que no: 1"
+      : `Intentos de decir que no: ${attempts}`;
+  const grow = Math.min(1 + attempts * 0.035, 1.24);
+  yesBtn.style.transform = `scale(${grow})`;
   showAside();
+}
+
+function spawnFirework(layer, x, y) {
+  const palette = ["#2f6f5e", "#e0b15a", "#7aa892", "#1f4f43", "#f0d7a2", "#c46b4a"];
+  for (let i = 0; i < 36; i += 1) {
+    const bit = document.createElement("span");
+    const kind = i % 4;
+    bit.className = kind === 0 ? "burst-bit is-square" : kind === 1 ? "burst-bit is-streak" : "burst-bit";
+    const angle = (Math.PI * 2 * i) / 36 + Math.random() * 0.2;
+    const dist = 150 + Math.random() * 190;
+    bit.style.left = `${x}px`;
+    bit.style.top = `${y}px`;
+    bit.style.background = palette[i % palette.length];
+    bit.style.setProperty("--dx", `${Math.cos(angle) * dist}px`);
+    bit.style.setProperty("--dy", `${Math.sin(angle) * dist}px`);
+    bit.style.animationDelay = `${Math.random() * 0.08}s`;
+    layer.appendChild(bit);
+  }
+}
+
+function launchFireworks() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const layer = document.createElement("div");
+  layer.className = "burst";
+  layer.setAttribute("aria-hidden", "true");
+  document.body.appendChild(layer);
+  const spots = [
+    [0.5, 0.38],
+    [0.24, 0.28],
+    [0.76, 0.3],
+    [0.34, 0.62],
+    [0.68, 0.58],
+  ];
+  spots.forEach(([x, y], index) => {
+    window.setTimeout(() => {
+      spawnFirework(layer, window.innerWidth * x, window.innerHeight * y);
+    }, index * 180);
+  });
+  window.setTimeout(() => layer.remove(), 3200);
 }
 
 function pointerIsClose(clientX, clientY) {
@@ -144,7 +205,7 @@ function pointerIsClose(clientX, clientY) {
 }
 
 function showScreen(screen) {
-  for (const item of [ask, choices, when, summary]) {
+  for (const item of [ask, celebrate, choices, when, summary]) {
     item.hidden = item !== screen;
   }
   const heading = screen.querySelector("h1");
@@ -255,16 +316,23 @@ function renderTimes() {
   }
 }
 
-function listOf(values) {
-  return [...values].join(", ");
+function joinEs(values) {
+  const list = [...values];
+  if (list.length === 1) return list[0];
+  if (list.length === 2) return `${list[0]} y ${list[1]}`;
+  return `${list.slice(0, -1).join(", ")} y ${list[list.length - 1]}`;
 }
 
 function buildSummary() {
-  const lines = ["¿Salimos?", ""];
-  if (selectedFood.size) lines.push(`Comida: ${listOf(selectedFood)}`);
-  if (selectedPlan.size) lines.push(`Panorama: ${listOf(selectedPlan)}`);
-  lines.push(`Cuándo: ${formatWhen(selectedDate, selectedTime)}`);
-  return lines.join("\n");
+  const day = selectedDate.toLocaleDateString("es", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  });
+  const bits = [];
+  if (selectedFood.size) bits.push(joinEs(selectedFood));
+  if (selectedPlan.size) bits.push(joinEs(selectedPlan));
+  return `Quedamos el ${day} a las ${selectedTime}.\n${bits.join(". ")}.`;
 }
 
 function copyWithSelection() {
@@ -345,7 +413,13 @@ yesBtn.addEventListener("click", () => {
   if (done) return;
   done = true;
   noBtn.hidden = true;
-  showScreen(choices);
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    showScreen(choices);
+    return;
+  }
+  launchFireworks();
+  showScreen(celebrate);
+  window.setTimeout(() => showScreen(choices), 2800);
 });
 
 toWhen.addEventListener("click", () => {
@@ -359,6 +433,7 @@ document.getElementById("back-to-choices").addEventListener("click", () => {
 toSummary.addEventListener("click", () => {
   summaryValue = buildSummary();
   summaryText.textContent = summaryValue;
+  whatsappLink.href = `https://wa.me/?text=${encodeURIComponent(summaryValue)}`;
   copied.textContent = "";
   showScreen(summary);
 });
@@ -389,6 +464,25 @@ window.addEventListener("resize", () => {
   noBtn.style.left = `${x}px`;
   noBtn.style.top = `${y}px`;
 });
+
+function readGuestName() {
+  const raw = new URLSearchParams(window.location.search).get("nombre");
+  if (!raw) return "";
+  return raw
+    .replace(/<[^>]*>/g, "")
+    .replace(/[^\p{L}\p{M} .'\-]/gu, "")
+    .trim()
+    .replace(/\s+/g, " ")
+    .slice(0, 32);
+}
+
+const guestName = readGuestName();
+if (guestName) {
+  const guest = document.getElementById("guest");
+  guest.textContent = `Oye, ${guestName}.`;
+  guest.hidden = false;
+  document.title = `¿Salimos, ${guestName}?`;
+}
 
 renderChoices(document.getElementById("food-options"), foods, selectedFood);
 renderChoices(document.getElementById("plan-options"), plans, selectedPlan);

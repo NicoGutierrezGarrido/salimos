@@ -59,6 +59,13 @@ h1 {
   line-height: 1.15;
 }
 
+.guest {
+  margin: 0.85rem 0 0;
+  color: var(--accent-deep);
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
 .line {
   margin: 0.7rem 0 0;
   color: var(--muted);
@@ -70,6 +77,17 @@ h1 {
   margin: 1rem 0 0;
   color: var(--accent);
   font-size: 0.95rem;
+}
+
+.tries {
+  margin: 0.15rem 0 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+#yes {
+  transform-origin: center;
+  transition: transform 0.2s ease;
 }
 
 .group-label {
@@ -84,6 +102,7 @@ h1 {
 .actions,
 .step-nav {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   align-items: center;
   gap: 0.75rem;
@@ -108,19 +127,31 @@ button {
   cursor: pointer;
 }
 
-button:focus-visible {
+button:focus-visible,
+a.yes:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 
-.yes {
+.yes,
+a.yes {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 3rem;
+  padding: 0 1.5rem;
   color: #f7fbf8;
   background: var(--accent);
   border: none;
+  border-radius: 999px;
   box-shadow: 0 10px 24px rgba(47, 111, 94, 0.24);
+  font: inherit;
+  font-weight: 500;
+  text-decoration: none;
 }
 
-.yes:hover:not(:disabled) {
+.yes:hover:not(:disabled),
+a.yes:hover {
   background: var(--accent-deep);
 }
 
@@ -148,6 +179,101 @@ button:focus-visible {
   z-index: 5;
   margin: 0;
   transition: left 0.16s ease, top 0.16s ease, transform 0.16s ease;
+}
+
+.no.is-hopping {
+  animation: hop 0.28s ease;
+}
+
+.burst {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.burst-bit {
+  position: absolute;
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 50%;
+  animation: firework 1.15s ease-out forwards;
+}
+
+.burst-bit.is-square {
+  border-radius: 0.16rem;
+}
+
+.burst-bit.is-streak {
+  width: 0.42rem;
+  height: 1.7rem;
+  border-radius: 999px;
+}
+
+@keyframes hop {
+  0% {
+    scale: 1;
+  }
+  35% {
+    scale: 1.14 0.86;
+  }
+  70% {
+    scale: 0.96 1.06;
+  }
+  100% {
+    scale: 1;
+  }
+}
+
+@keyframes firework {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.2);
+  }
+  55% {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.15);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy) + 70px)) scale(0.7);
+  }
+}
+
+.celebrate h1 {
+  font-size: clamp(4.2rem, 16vw, 6.2rem);
+}
+
+#celebrate:not([hidden]) h1 {
+  animation: boom 0.6s cubic-bezier(0.18, 1.45, 0.32, 1);
+}
+
+#choices:not([hidden]) {
+  animation: arrive 0.55s cubic-bezier(0.18, 1.2, 0.32, 1);
+}
+
+@keyframes boom {
+  0% {
+    transform: scale(0.35);
+  }
+  70% {
+    transform: scale(1.14);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(36px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .back {
@@ -305,7 +431,12 @@ button:focus-visible {
 
 @media (prefers-reduced-motion: reduce) {
   .no.is-fleeing,
-  .step:not([hidden]) {
+  .no.is-hopping,
+  #yes,
+  .step:not([hidden]),
+  #celebrate:not([hidden]) h1,
+  #choices:not([hidden]),
+  .burst-bit {
     animation: none;
     transition: none;
   }

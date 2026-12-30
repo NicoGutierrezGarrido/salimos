@@ -8,6 +8,8 @@ The invitation text is in [`index.html`](index.html): the question, the line und
 
 The food, the plans, the hours, and the lines **No** says while it runs are at the top of [`script.js`](script.js).
 
+To greet someone by name, add it to the link: `https://nicogutierrezgarrido.github.io/salimos/?nombre=Camila`. Without `nombre`, the page stays as it is.
+
 ## Publish on GitHub Pages
 
 1. Push this folder to a GitHub repository.
